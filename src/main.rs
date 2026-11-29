@@ -67,6 +67,47 @@ fn print_history(history: &[String]) {
     }
 }
 
+fn strength(password: &str) -> &'static str {
+    let (lower, upper, digits, symbols) = count_kinds(password); // you wrote this already!
+    let mut score = 0;
+    let length = password.chars().count();
+
+    if length >= 8 {
+        score += 1;
+    }
+    if length >= 12 {
+        score += 1;
+    }
+    if length >= 16 {
+        score += 1;
+    }
+    if lower > 0 {
+        score += 1;
+    };
+    if upper > 0 {
+        score += 1;
+    };
+
+    if digits > 0 {
+        score += 1;
+    };
+
+    if symbols > 0 {
+        score += 1;
+    };
+
+    if score <= 3 {
+        "weak"
+    } else if score <= 5 {
+        "medium"
+    } else {
+        "strong"
+    }
+    // TODO: add points for length (3 ifs)
+    // TODO: add points for each kind that is > 0 (4 ifs)
+    // TODO: return "weak", "medium" or "strong"
+}
+
 fn main() {
     let charset = build_charset(true, true, true);
     println!("Charset has {} characters", charset.len());
@@ -85,4 +126,10 @@ fn main() {
 
     let simple = build_charset(false, true, false);
     println!("Only lowercase + digits: {}", generate(&simple, 12));
+
+    println!("--- Strength check ---");
+    let tests = ["abc", "password123", "Summer2024", "Qx7!m9@Zk2#Lp4$w"];
+    for i in 0..tests.len() {
+        println!("{:<20} → {}", tests[i], strength(tests[i]));
+    }
 }
