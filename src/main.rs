@@ -1,5 +1,5 @@
 use rand::Rng;
-
+use std::io;
 fn build_charset(use_upper: bool, use_digits: bool, use_symbols: bool) -> Vec<char> {
     let mut charset = Vec::new();
     add_chars(&mut charset, "abcdefghijklmnopqrstuvwxyz");
@@ -108,6 +108,15 @@ fn strength(password: &str) -> &'static str {
     // TODO: return "weak", "medium" or "strong"
 }
 
+fn ask(prompt: &str) -> String {
+    println!("{}", prompt);
+    let mut input = String::new();
+    io::stdin()
+        .read_line(&mut input)
+        .expect("Failed to read line");
+    input.trim().to_string()
+}
+
 fn main() {
     let charset = build_charset(true, true, true);
     println!("Charset has {} characters", charset.len());
@@ -132,4 +141,6 @@ fn main() {
     for i in 0..tests.len() {
         println!("{:<20} → {}", tests[i], strength(tests[i]));
     }
+    let mine = ask("Type a password to check:");
+    println!("'{}' is {}", mine, strength(&mine));
 }
