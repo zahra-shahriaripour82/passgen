@@ -128,6 +128,7 @@ fn main() {
             "{}  (lower: {}, upper: {}, digits: {}, symbols: {})",
             password, lower, upper, digits, symbols
         );
+        println!("{} ({})", password, strength(&password));
         add_to_history(&mut history, password);
     }
 
