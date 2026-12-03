@@ -1,5 +1,8 @@
 use rand::Rng;
+use std::env;
 use std::io;
+use std::process;
+
 fn build_charset(use_upper: bool, use_digits: bool, use_symbols: bool) -> Vec<char> {
     let mut charset = Vec::new();
     add_chars(&mut charset, "abcdefghijklmnopqrstuvwxyz");
@@ -103,9 +106,6 @@ fn strength(password: &str) -> &'static str {
     } else {
         "strong"
     }
-    // TODO: add points for length (3 ifs)
-    // TODO: add points for each kind that is > 0 (4 ifs)
-    // TODO: return "weak", "medium" or "strong"
 }
 
 fn ask(prompt: &str) -> String {
@@ -118,11 +118,34 @@ fn ask(prompt: &str) -> String {
 }
 
 fn main() {
+    let args: Vec<String> = env::args().collect();
+
+    let length = if args.len() > 1 {
+        match args[1].parse::<usize>() {
+            Ok(n) => n,
+            Err(_) => {
+                eprintln!(
+                    "Error: '{}' is not a number. Example: cargo run -- 20",
+                    args[1]
+                );
+                process::exit(1);
+            }
+        }
+    } else {
+        16
+    };
+
+    if length < 4 {
+        eprintln!("Error: the length must be at least 4");
+        process::exit(1);
+    }
+
+    // TODO: if length < 4 → eprintln! "Error: the length must be at least 4", then process::exit(1)
     let charset = build_charset(true, true, true);
     println!("Charset has {} characters", charset.len());
     let mut history = Vec::new();
     for _ in 0..3 {
-        let password = generate(&charset, 16);
+        let password = generate(&charset, length);
         let (lower, upper, digits, symbols) = count_kinds(&password);
         println!(
             "{}  (lower: {}, upper: {}, digits: {}, symbols: {})",
