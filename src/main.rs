@@ -168,3 +168,21 @@ fn main() {
     let mine = ask("Type a password to check:");
     println!("'{}' is {}", mine, strength(&mine));
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn check_strength_is_weak() {
+        assert_eq!(strength("abc"), "weak");
+    }
+    #[test]
+    fn check_strength_is_medium() {
+        assert_eq!(strength("Summer2024"), "medium");
+    }
+    #[test]
+    fn check_strength_is_strong() {
+        assert_eq!(strength("Qx7!m9@Zk2#Lp4$w"), "strong");
+    }
+}
