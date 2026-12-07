@@ -117,6 +117,19 @@ fn ask(prompt: &str) -> String {
     input.trim().to_string()
 }
 
+struct PasswordOptions {
+    length: usize,
+    use_upper: bool,
+    use_digits: bool,
+    use_symbols: bool,
+}
+
+impl PasswordOptions {
+    fn charset(&self) -> Vec<char> {
+        build_charset(self.use_upper, self.use_digits, self.use_symbols)
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
 
@@ -140,12 +153,18 @@ fn main() {
         process::exit(1);
     }
 
-    // TODO: if length < 4 → eprintln! "Error: the length must be at least 4", then process::exit(1)
-    let charset = build_charset(true, true, true);
+    let options = PasswordOptions {
+        length,
+        use_upper: true,
+        use_digits: true,
+        use_symbols: true,
+    };
+
+    let charset = options.charset();
     println!("Charset has {} characters", charset.len());
     let mut history = Vec::new();
     for _ in 0..3 {
-        let password = generate(&charset, length);
+        let password = generate(&charset, options.length);
         let (lower, upper, digits, symbols) = count_kinds(&password);
         println!(
             "{}  (lower: {}, upper: {}, digits: {}, symbols: {})",
