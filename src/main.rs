@@ -128,6 +128,22 @@ impl PasswordOptions {
     fn charset(&self) -> Vec<char> {
         build_charset(self.use_upper, self.use_digits, self.use_symbols)
     }
+
+    fn new(length: usize) -> PasswordOptions {
+        PasswordOptions {
+            length,
+            use_upper: true,
+            use_digits: true,
+            use_symbols: true,
+        }
+    }
+
+    fn describe(&self) -> String {
+        format!(
+            "{} characters , upper:{} , digits:{} , symbols:{} ",
+            self.length, self.use_upper, self.use_digits, self.use_symbols
+        )
+    }
 }
 
 fn main() {
@@ -153,12 +169,8 @@ fn main() {
         process::exit(1);
     }
 
-    let options = PasswordOptions {
-        length,
-        use_upper: true,
-        use_digits: true,
-        use_symbols: true,
-    };
+    let options = PasswordOptions::new(length);
+    println!("Options: {}", options.describe());
 
     let charset = options.charset();
     println!("Charset has {} characters", charset.len());
