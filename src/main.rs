@@ -70,7 +70,24 @@ fn print_history(history: &[String]) {
     }
 }
 
-fn strength(password: &str) -> &'static str {
+#[derive(Debug)]
+enum Strength {
+    Weak,
+    Medium,
+    Strong,
+}
+
+impl Strength {
+    fn label(&self) -> &'static str {
+        match self {
+            Strength::Weak => "weak",
+            Strength::Medium => "medium",
+            Strength::Strong => "strong",
+        }
+    }
+}
+
+fn strength(password: &str) -> Strength {
     let (lower, upper, digits, symbols) = count_kinds(password); // you wrote this already!
     let mut score = 0;
     let length = password.chars().count();
@@ -100,11 +117,11 @@ fn strength(password: &str) -> &'static str {
     };
 
     if score <= 3 {
-        "weak"
+        Strength::Weak
     } else if score <= 5 {
-        "medium"
+        Strength::Medium
     } else {
-        "strong"
+        Strength::Strong
     }
 }
 
@@ -149,19 +166,18 @@ impl PasswordOptions {
 fn main() {
     let args: Vec<String> = env::args().collect();
 
-    let length = if args.len() > 1 {
-        match args[1].parse::<usize>() {
+    let length = match args.get(1) {
+        Some(text) => match text.parse::<usize>() {
             Ok(n) => n,
             Err(_) => {
                 eprintln!(
                     "Error: '{}' is not a number. Example: cargo run -- 20",
-                    args[1]
+                    text
                 );
                 process::exit(1);
             }
-        }
-    } else {
-        16
+        },
+        None => 16,
     };
 
     if length < 4 {
@@ -182,7 +198,7 @@ fn main() {
             "{}  (lower: {}, upper: {}, digits: {}, symbols: {})",
             password, lower, upper, digits, symbols
         );
-        println!("{} ({})", password, strength(&password));
+        println!("{} ({:?})", password, strength(&password).label());
         add_to_history(&mut history, password);
     }
 
@@ -194,10 +210,10 @@ fn main() {
     println!("--- Strength check ---");
     let tests = ["abc", "password123", "Summer2024", "Qx7!m9@Zk2#Lp4$w"];
     for i in 0..tests.len() {
-        println!("{:<20} → {}", tests[i], strength(tests[i]));
+        println!("{:<20} → {}", tests[i], strength(tests[i]).label());
     }
     let mine = ask("Type a password to check:");
-    println!("'{}' is {}", mine, strength(&mine));
+    println!("'{}' is {}", mine, strength(&mine).label());
 }
 
 #[cfg(test)]
@@ -206,14 +222,14 @@ mod tests {
 
     #[test]
     fn check_strength_is_weak() {
-        assert_eq!(strength("abc"), "weak");
+        assert_eq!(strength("abc").label(), "weak");
     }
     #[test]
     fn check_strength_is_medium() {
-        assert_eq!(strength("Summer2024"), "medium");
+        assert_eq!(strength("Summer2024").label(), "medium");
     }
     #[test]
     fn check_strength_is_strong() {
-        assert_eq!(strength("Qx7!m9@Zk2#Lp4$w"), "strong");
+        assert_eq!(strength("Qx7!m9@Zk2#Lp4$w").label(), "strong");
     }
 }
